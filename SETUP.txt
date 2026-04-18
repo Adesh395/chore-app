@@ -1,0 +1,114 @@
+============================================================
+ OFFICE CHORE MANAGER — SETUP GUIDE
+============================================================
+
+─────────────────────────────────────────────
+ STEP 1: Install dependencies
+─────────────────────────────────────────────
+  cd C:\Users\adesh\chore-app-rn
+  npm install
+
+
+─────────────────────────────────────────────
+ STEP 2: Google Cloud Console — Gmail OAuth2
+─────────────────────────────────────────────
+You need two OAuth2 Client IDs: one for testing in Expo Go
+and one for the production Android APK.
+
+2a. Go to: https://console.cloud.google.com/
+2b. Create a new project → name it "Office Chore Manager"
+2c. Left menu → APIs & Services → Library
+    → Search "Gmail API" → Enable it
+2d. Left menu → APIs & Services → OAuth consent screen
+    → User Type: External → Fill in app name + your email
+    → Scopes: add "https://www.googleapis.com/auth/gmail.send"
+    → Test users: add adeshnayak28@gmail.com
+    → Save
+
+2e. Left menu → APIs & Services → Credentials → Create Credentials
+    → OAuth client ID
+
+    --- Web client (for Expo Go / development) ---
+    Application type: Web application
+    Name: "Chore App Web"
+    Authorized redirect URIs: add
+      https://auth.expo.io/@your-expo-username/office-chore-manager
+    → Create → copy the Client ID
+
+    --- Android client (for production APK) ---
+    Application type: Android
+    Name: "Chore App Android"
+    Package name: com.officechoremanager.app
+    SHA-1: run this command to get it:
+      cd C:\Users\adesh\chore-app-rn
+      npx expo credentials:manager
+      (follow prompts to get/generate a keystore and SHA-1)
+    → Create → copy the Client ID
+
+2f. Open: src/utils/gmail.js
+    Replace the placeholder values:
+      GOOGLE_WEB_CLIENT_ID     = 'paste-web-client-id-here.apps.googleusercontent.com'
+      GOOGLE_ANDROID_CLIENT_ID = 'paste-android-client-id-here.apps.googleusercontent.com'
+
+
+─────────────────────────────────────────────
+ STEP 3: Run in Expo Go (for testing)
+─────────────────────────────────────────────
+  npx expo start
+
+  Install "Expo Go" from the Play Store on any Android phone.
+  Scan the QR code shown in the terminal.
+
+  NOTE: Gmail sign-in will use the Web Client ID.
+        Sign in as adeshnayak28@gmail.com when prompted.
+
+
+─────────────────────────────────────────────
+ STEP 4: Build a shareable APK
+─────────────────────────────────────────────
+  Install EAS CLI (one time):
+    npm install -g eas-cli
+
+  Login to Expo:
+    eas login
+    (create a free account at expo.dev if you don't have one)
+
+  Configure the build:
+    eas build:configure
+
+  Build the APK:
+    eas build -p android --profile preview
+
+  This builds in the cloud (~10 min). When done, EAS gives you
+  a download link for the .apk file.
+
+  Share that .apk file with your team via WhatsApp, email, etc.
+  They install it by enabling "Install from unknown sources" in
+  Android Settings → Security.
+
+
+─────────────────────────────────────────────
+ STEP 5: First use
+─────────────────────────────────────────────
+  1. Open the app → Team tab → add team members with emails
+  2. Calendar tab → tap + → add a chore, assign day + people
+  3. Tap the ✉ icon on a chore card to send a Gmail reminder
+     (you will be prompted to sign in as adeshnayak28@gmail.com)
+  4. Reports tab → set date range → Preview or Export CSV
+
+
+─────────────────────────────────────────────
+ IMPORTANT NOTES
+─────────────────────────────────────────────
+- All data is stored locally on the device (AsyncStorage).
+  Each device has its own data — there is no server sync.
+  This matches the "offline, no backend" requirement.
+
+- Gmail OAuth token expires after ~1 hour of inactivity.
+  The app will prompt you to sign in again automatically.
+
+- The "Testing" OAuth consent screen limits sign-in to
+  explicitly added test users. For wider deployment, submit
+  the app for Google verification (optional for internal use).
+
+============================================================
